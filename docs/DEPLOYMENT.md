@@ -26,6 +26,8 @@
    - `VITE_APP_TIMEZONE=Asia/Kolkata`
    - `VITE_ENABLE_DEMO_MODE=false`
 
+`netlify.toml` excludes only `VITE_APP_NAME` and `VITE_APP_TIMEZONE` from Netlify's secret scanning because the app name and time zone are public and already appear in the repository. Secret scanning remains enabled for other variables. Never put credentials in `VITE_` variables.
+
 ## 3. Custom Subdomain (`attendance.yourdomain.com`)
 1. In Netlify **Domain management -> Add a domain**, enter `attendance.yourdomain.com`.
 2. Add a `CNAME` record in your DNS provider:
