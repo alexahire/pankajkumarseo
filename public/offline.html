@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — WorkforceHub</title>
+    <style>
+      body { font-family: Inter, system-ui, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; text-align: center; }
+      .card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; max-width: 380px; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p { font-size: 14px; color: #64748b; margin: 0 0 20px; line-height: 1.5; }
+      button { background: #2563eb; color: white; border: 0; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>You are offline</h1>
+      <p>WorkforceHub requires a verified internet connection to mark attendance or sync leave requests.</p>
+      <button onclick="window.location.reload()">Retry Connection</button>
+    </div>
+  </body>
+</html>
