@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
       userId = authData.user.id;
     }
 
-    const safeCode = employee_code || `EMP-${Date.now().toString().slice(-4)}`;
+    const safeCode = `EMP-${Date.now().toString().slice(-4)}${Math.floor(Math.random() * 10)}`;
 
     const { data: emp, error: empErr } = await supabaseAdmin
       .from('employees')
