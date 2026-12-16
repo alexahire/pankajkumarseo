@@ -15,6 +15,7 @@ export const EmployeesPage: React.FC<{ openCreateModal?: boolean }> = ({
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('all');
   const [showAdd, setShowAdd] = useState(openCreateModal);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     full_name: '',
@@ -61,52 +62,59 @@ export const EmployeesPage: React.FC<{ openCreateModal?: boolean }> = ({
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const nextNum = String(employees.length + 1).padStart(3, '0');
-    const cleanPhone = form.phone.replace(/\D/g, '').slice(-10);
-    const derivedEmail = form.email || `${cleanPhone}@workforcehub.local`;
+    setErrorMsg(null);
+    try {
+      const nextNum = String(employees.length + 1).padStart(3, '0');
+      const cleanPhone = form.phone.replace(/\D/g, '').slice(-10);
+      const derivedEmail = form.email || `${cleanPhone}@workforcehub.local`;
 
-    if (!dataService.isDemo()) {
-      const { supabase } = await import('../../lib/supabase');
-      await supabase.functions.invoke('create-employee', {
-        body: {
+      if (!dataService.isDemo()) {
+        const { supabase } = await import('../../lib/supabase');
+        const { data, error } = await supabase.functions.invoke('create-employee', {
+          body: {
+            employee_code: `EMP-${nextNum}`,
+            full_name: form.full_name,
+            email: derivedEmail,
+            phone: cleanPhone,
+            passcode: form.passcode || cleanPhone.slice(-4),
+            department_id: form.department_id || null,
+            designation: form.designation || 'Staff',
+            joining_date: form.joining_date,
+            default_shift_id: form.default_shift_id || null,
+          },
+        });
+        if (error) throw new Error(error.message || 'Failed to create employee');
+        if (data?.error) throw new Error(data.error);
+      } else {
+        await dataService.createEmployee({
           employee_code: `EMP-${nextNum}`,
           full_name: form.full_name,
           email: derivedEmail,
           phone: cleanPhone,
-          passcode: form.passcode || cleanPhone.slice(-4),
+          whatsapp_number: cleanPhone,
           department_id: form.department_id || null,
           designation: form.designation || 'Staff',
           joining_date: form.joining_date,
+          employment_status: 'active',
           default_shift_id: form.default_shift_id || null,
-        },
+        });
+      }
+      setShowAdd(false);
+      setForm({
+        full_name: '',
+        email: '',
+        phone: '',
+        passcode: '',
+        whatsapp_number: '',
+        department_id: departments[0]?.id ?? '',
+        designation: '',
+        default_shift_id: shifts[0]?.id ?? '',
+        joining_date: new Date().toISOString().split('T')[0],
       });
-    } else {
-      await dataService.createEmployee({
-        employee_code: `EMP-${nextNum}`,
-        full_name: form.full_name,
-        email: derivedEmail,
-        phone: cleanPhone,
-        whatsapp_number: cleanPhone,
-        department_id: form.department_id || null,
-        designation: form.designation || 'Staff',
-        joining_date: form.joining_date,
-        employment_status: 'active',
-        default_shift_id: form.default_shift_id || null,
-      });
+      await load();
+    } catch (err) {
+      setErrorMsg((err as Error).message);
     }
-    setShowAdd(false);
-    setForm({
-      full_name: '',
-      email: '',
-      phone: '',
-      passcode: '',
-      whatsapp_number: '',
-      department_id: departments[0]?.id ?? '',
-      designation: '',
-      default_shift_id: shifts[0]?.id ?? '',
-      joining_date: new Date().toISOString().split('T')[0],
-    });
-    await load();
   };
 
   const toggleStatus = async (emp: Employee) => {
@@ -216,6 +224,11 @@ export const EmployeesPage: React.FC<{ openCreateModal?: boolean }> = ({
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Add New Employee">
         <form onSubmit={handleCreate} className="space-y-3 text-xs">
+          {errorMsg && (
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">
+              {errorMsg}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-medium text-slate-700 mb-1">Full Name *</label>

@@ -7,6 +7,7 @@ import { Modal } from '../../components/ui/Modal';
 export const ShiftsPage: React.FC = () => {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [showAdd, setShowAdd] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: '',
     code: '',
@@ -24,13 +25,18 @@ export const ShiftsPage: React.FC = () => {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    await dataService.createShift({
-      ...form,
-      weekly_off_days: ['Sunday'],
-      is_active: true,
-    });
-    setShowAdd(false);
-    load();
+    setErrorMsg(null);
+    try {
+      await dataService.createShift({
+        ...form,
+        weekly_off_days: ['Sunday'],
+        is_active: true,
+      });
+      setShowAdd(false);
+      load();
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
   };
 
   return (
@@ -74,6 +80,11 @@ export const ShiftsPage: React.FC = () => {
 
       <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Create Shift">
         <form onSubmit={handleCreate} className="space-y-3 text-xs">
+          {errorMsg && (
+            <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">
+              {errorMsg}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-medium text-slate-700 mb-1">Shift Name *</label>

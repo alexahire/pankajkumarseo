@@ -25,6 +25,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/offline.html',
+        navigateFallbackDenylist: [/^\/api/, /^\/rest/, /^\/auth/, /^\/functions/],
       },
     }),
   ],
