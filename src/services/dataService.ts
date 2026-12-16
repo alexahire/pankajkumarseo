@@ -367,10 +367,15 @@ export const dataService = {
 
   async getEmployees(): Promise<Employee[]> {
     if (!this.isDemo()) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('employees')
         .select('*, department:departments(*), default_shift:shifts(*)')
         .order('employee_code');
+      if (error) {
+        console.error('getEmployees error:', error.message);
+        const { data: plain } = await supabase.from('employees').select('*').order('employee_code');
+        return (plain as Employee[]) ?? [];
+      }
       return (data as Employee[]) ?? [];
     }
     return demoStore.employees.map(enrichEmployee);
