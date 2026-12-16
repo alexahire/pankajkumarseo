@@ -25,6 +25,7 @@ Deno.serve(async (req: Request) => {
     const email = body.email || `${cleanPhone}@workforcehub.local`;
     const password = `wh_${String(passcode || cleanPhone.slice(-4)).trim()}`;
 
+    let userId: string;
     const { data: authData, error: authErr } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
@@ -32,22 +33,35 @@ Deno.serve(async (req: Request) => {
       user_metadata: { full_name, role: 'employee' },
     });
 
-    if (authErr) throw authErr;
+    if (authErr) {
+      // If user already exists in auth.users, find them and link
+      const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+      const existing = listData?.users?.find((u) => u.email === email);
+      if (!existing) throw authErr;
+      userId = existing.id;
+    } else {
+      userId = authData.user.id;
+    }
+
+    const safeCode = employee_code || `EMP-${Date.now().toString().slice(-4)}`;
 
     const { data: emp, error: empErr } = await supabaseAdmin
       .from('employees')
-      .insert({
-        employee_code,
-        user_id: authData.user.id,
-        full_name,
-        email,
-        phone: cleanPhone,
-        department_id: department_id || null,
-        designation: designation || 'Staff',
-        joining_date,
-        employment_status: 'active',
-        default_shift_id: default_shift_id || null,
-      })
+      .upsert(
+        {
+          employee_code: safeCode,
+          user_id: userId,
+          full_name,
+          email,
+          phone: cleanPhone,
+          department_id: department_id || null,
+          designation: designation || 'Staff',
+          joining_date,
+          employment_status: 'active',
+          default_shift_id: default_shift_id || null,
+        },
+        { onConflict: 'email' }
+      )
       .select()
       .single();
 
